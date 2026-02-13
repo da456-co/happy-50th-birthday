@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy 50th Birthday</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Playfair+Display:ital@0;1&display=swap');
+
+        :root {
+            --bg-color: #1a1a1a;
+            --card-front: #1e392a; /* Deep Earthy Green */
+            --card-inside: #f4f1ea; /* Cream/Paper */
+            --gold-accent: #d4af37;
+            --text-color: #2c2c2c;
+        }
+
+        body {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: var(--bg-color);
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Playfair Display', serif;
+            perspective: 1500px; /* Essential for 3D effect */
+        }
+
+        /* The Container */
+        .card-container {
+            position: relative;
+            width: 300px;
+            height: 400px;
+            cursor: pointer;
+            transform-style: preserve-3d;
+            transform: rotateX(10deg); /* Slight tilt for 3D feel */
+            transition: transform 0.1s;
+        }
+
+        /* The Wrapper that actually flips */
+        .card {
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 1.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+            transform-origin: left;
+            position: relative;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+
+        /* Open State Class (Toggled by JS) */
+        .card.open {
+            transform: rotateY(-160deg);
+        }
+
+        /* Common Face Styles */
+        .face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden; /* Hides back of element */
+            border-radius: 5px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* --- FRONT COVER --- */
+        .front {
+            background: var(--card-front);
+            color: var(--gold-accent);
+            border: 2px solid var(--gold-accent);
+            z-index: 2;
+        }
+
+        .front::before {
+            content: '';
+            position: absolute;
+            top: 10px; bottom: 10px; left: 10px; right: 10px;
+            border: 1px solid var(--gold-accent);
+            opacity: 0.5;
+        }
+
+        .front h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 3.5rem;
+            margin: 0;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .front p {
+            font-size: 1.2rem;
+            letter-spacing: 3px;
+            margin-top: 10px;
+            text-transform: uppercase;
+        }
+
+        .click-hint {
+            position: absolute;
+            bottom: 20px;
+            font-size: 0.8rem;
+            opacity: 0.7;
+            animation: pulse 2s infinite;
+        }
+
+        /* --- INSIDE LEFT (Back of front cover) --- */
+        .inside-left {
+            background: var(--card-inside);
+            transform: rotateY(180deg);
+            border-right: 1px solid #ccc;
+            z-index: 1;
+        }
+
+        /* --- INSIDE RIGHT (Static base) --- */
+        .inside-right {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: var(--card-inside);
+            z-index: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            box-sizing: border-box;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.05);
+        }
+
+        .message {
+            font-size: 1.1rem;
+            color: var(--text-color);
+            line-height: 1.6;
+            z-index: 10; /* Above particles */
+        }
+
+        .signature {
+            margin-top: 30px;
+            font-family: 'Cinzel', serif;
+            font-weight: bold;
+            color: var(--card-front);
+            font-size: 1.4rem;
+        }
+
+        /* Particle Canvas */
+        #particleCanvas {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card-container">
+        <div class="inside-right">
+            <canvas id="particleCanvas"></canvas>
+            <div class="message">
+                To the most beautiful mother,<br><br>
+                Wishing you a 50th birthday filled with grace, elegance, and love. <br>
+                May this next chapter be your best one yet.
+            </div>
+            <div class="signature">With Love, Dan</div>
+        </div>
+
+        <div class="card" id="card">
+            <div class="face front">
+                <h1>50</h1>
+                <p>Happy Birthday</p>
+                <div class="click-hint">Click to Open</div>
+            </div>
+
+            <div class="face inside-left">
+                <svg width="100" height="100" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const card = document.getElementById('card');
+        const container = document.querySelector('.card-container');
+        const canvas = document.getElementById('particleCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        let isOpen = false;
+        let animationFrame;
+        let particles = [];
+
+        // Handle Card Flip
+        container.addEventListener('click', () => {
+            isOpen = !isOpen;
+            card.classList.toggle('open');
+            
+            if (isOpen) {
+                // Resize canvas to match the inner card size
+                canvas.width = container.offsetWidth;
+                canvas.height = container.offsetHeight;
+                initParticles();
+                animate();
+            } else {
+                cancelAnimationFrame(animationFrame);
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+        });
+
+        // --- Particle System Logic ---
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = canvas.height + Math.random() * 20; // Start below
+                this.size = Math.random() * 3 + 1;
+                this.speedY = Math.random() * 1 + 0.5;
+                this.color = `rgba(212, 175, 55, ${Math.random()})`; // Gold
+            }
+            update() {
+                this.y -= this.speedY;
+                if (this.size > 0.2) this.size -= 0.01; // Shrink
+            }
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            for (let i = 0; i < 50; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            if (Math.random() < 0.1) particles.push(new Particle()); // Add new ones smoothly
+            
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+                
+                // Remove tiny particles
+                if (particles[i].size <= 0.2) {
+                    particles.splice(i, 1);
+                    i--;
+                }
+            }
+            
+            if (isOpen) animationFrame = requestAnimationFrame(animate);
+        }
+    </script>
+</body>
+</html>
